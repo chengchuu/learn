@@ -247,9 +247,9 @@ curl --fail --show-error --noproxy '*' --resolve api.example.com:80:192.0.2.1 ht
 本文为原创文章，作者保留版权。转载请保留本文完整内容，并以超链接形式注明作者及原文出处。
 
 作者: [除除](https://github.com/chengchuu)
-原文: <https://blog.mazey.net/xxxx.html>
+原文: <https://blog.mazey.net/6582.html>
 
-<!-- ID: ARTICLE_ID -->
+<!-- ID: 20261215-docker-frp.md -->
 
 ```plain
 #FRP #Nginx #Docker #Compose #HTTP #Proxy #Curl

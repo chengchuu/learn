@@ -27,8 +27,8 @@
 
 `浏览器` → HTTP → `公网服务器:80` → `frps:8080` → `frpc` → `内网 Web 服务`
 
-- `app.example.com` 和 `api.example.com` 指向同一台公网服务器。
-- `app.example.com` 转发到 `WEB_SERVER:8000`，`api.example.com` 转发到 `API_SERVER:8080`。
+- `web.example.com` 和 `api.example.com` 指向同一台公网服务器。
+- `web.example.com` 转发到 `WEB_SERVER:8000`，`api.example.com` 转发到 `API_SERVER:8080`。
 - `7000` 仍用于 `frpc` 连接 `frps`。示例中的域名和 Compose 服务名均可替换为实际值。
 
 ## 前置条件
@@ -107,10 +107,10 @@ services:
 
 ### `frpc.toml`
 
-将 `203.0.113.10` 替换为公网服务器的实际 IP，并使用与服务端相同的鉴权密钥。
+将 `192.0.2.1` 替换为公网服务器的实际 IP，并使用与服务端相同的鉴权密钥。
 
 ```toml
-serverAddr = "203.0.113.10"
+serverAddr = "192.0.2.1"
 serverPort = 7000
 auth.token = "AUTH_TOKEN"
 
@@ -119,7 +119,7 @@ name = "web-http"
 type = "http"
 localIP = "WEB_SERVER"
 localPort = 8000
-customDomains = ["app.example.com"]
+customDomains = ["web.example.com"]
 
 [[proxies]]
 name = "api-http"
@@ -136,7 +136,7 @@ customDomains = ["api.example.com"]
 两端启动后，在内网主机运行 `docker compose logs frpc`，确认 `web-http` 和 `api-http` 都已启动。从外网访问以下地址，并将域名替换为实际域名。
 
 ```bash
-curl --fail --show-error http://app.example.com/
+curl --fail --show-error http://web.example.com/
 curl --fail --show-error http://api.example.com/
 ```
 
@@ -147,7 +147,7 @@ curl --fail --show-error http://api.example.com/
 公网服务器上已有其他网站或 Web 服务时，可由一个 Nginx 实例统一监听 `80`。此时只需调整公网侧的 HTTP 入口，两端的 TOML 文件和内网主机的 Compose 文件继续沿用基础示例。
 
 - `www.example.com` → `Nginx:80` → `public-site:8000` (公网服务器上的现有网站)。
-- `app.example.com` → `Nginx:80` → `frps:8080` → `frpc` → `WEB_SERVER:8000`。
+- `web.example.com` → `Nginx:80` → `frps:8080` → `frpc` → `WEB_SERVER:8000`。
 - `api.example.com` → `Nginx:80` → `frps:8080` → `frpc` → `API_SERVER:8080`。
 
 ### 启用 Nginx 的服务端 Compose
@@ -196,7 +196,7 @@ services:
 ```nginx
 server {
     listen 80;
-    server_name app.example.com api.example.com;
+    server_name web.example.com api.example.com;
 
     location / {
         proxy_pass http://frps:8080;
@@ -223,23 +223,19 @@ server {
 
 ```bash
 curl --fail --show-error http://www.example.com/
-curl --fail --show-error http://app.example.com/
+curl --fail --show-error http://web.example.com/
 curl --fail --show-error http://api.example.com/
 ```
 
-DNS 尚未配置时，可以用 `curl --resolve` 将三个域名临时指向同一个公网 IP 和 `80` 端口。将 `203.0.113.10` 替换为公网服务器的实际 IP。若已更换示例域名，也要同步替换命令中 `--resolve` 和 URL 里的域名。
+DNS 尚未配置时，可以用 `curl --resolve` 将三个域名临时指向同一个公网 IP 和 `80` 端口。将 `192.0.2.1` 替换为公网服务器的实际 IP。若已更换示例域名，也要同步替换命令中 `--resolve` 和 URL 里的域名。
 
 ```bash
-curl --fail --show-error --noproxy '*' --resolve www.example.com:80:203.0.113.10 http://www.example.com/
-curl --fail --show-error --noproxy '*' --resolve app.example.com:80:203.0.113.10 http://app.example.com/
-curl --fail --show-error --noproxy '*' --resolve api.example.com:80:203.0.113.10 http://api.example.com/
+curl --fail --show-error --noproxy '*' --resolve www.example.com:80:192.0.2.1 http://www.example.com/
+curl --fail --show-error --noproxy '*' --resolve web.example.com:80:192.0.2.1 http://web.example.com/
+curl --fail --show-error --noproxy '*' --resolve api.example.com:80:192.0.2.1 http://api.example.com/
 ```
 
 请求仍使用 URL 中的域名作为 `Host`，因此 Nginx 和 frp 会按原有规则分流，预期响应与上面相同。
-
-容器版 Nginx 实测时，将三条命令中的示例 IP 换成 `127.0.0.1`，三个请求都通过同一个 `127.0.0.1:80` 入口，无需配置 DNS 或修改 `hosts` 文件。`www.example.com`、`app.example.com` 和 `api.example.com` 分别返回 `public website`、`web backend` 和 `api backend`。
-
-宿主机 Nginx 方案也在 macOS 上单独实测。三个域名共用 `127.0.0.1:80`，分别返回现有网站和两个内网服务的内容。`frps` 的 `8080` 仅发布到回环地址 `127.0.0.1:8080`。由于测试账号无法直接监听 `80`，测试时通过临时 TCP 转发将 `80` 接到宿主机 Nginx 的高位端口。
 
 ## 参考资料
 

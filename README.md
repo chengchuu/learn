@@ -1,4 +1,4 @@
-# learning
+# learn
 
 This repository collects technical articles, learning notes, and standalone programming examples.
 

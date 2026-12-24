@@ -55,9 +55,6 @@ mazey's `release/v5` branch published to both npm and GitHub Packages. It also r
 package changes and created a Git tag. I kept those steps rather than replacing the entire release
 process.
 
-The unpublished `5.10.9` version was already on `main`, so I fast-forwarded the release branch to
-include it before making the trusted-publishing changes.
-
 ## Configure the trusted publisher
 
 Create the connection when you can complete its first publish within two days. Otherwise, npm
@@ -125,9 +122,11 @@ that job requires.
 GitHub Packages remained a separate publishing step using `GITHUB_TOKEN`. Removing the npm
 publishing token did not remove the credential required by that registry.
 
-Remove npm token authentication from the npm publishing path when migrating. The npm CLI can fall
-back to traditional authentication, so leaving an npm token available could obscure whether OIDC
-worked. Do not remove credentials used by other registries.
+During migration, remove npm token authentication from the npm publishing path so the npm CLI
+cannot fall back to traditional authentication and mask whether OIDC works. After verifying trusted
+publishing, consider restricting token-based publishing in the package settings and revoking npm
+tokens you no longer need. Before revoking them, check whether any other registry or workflow still
+uses them.
 
 ## Verify the release
 
@@ -155,13 +154,7 @@ version `5.10.9`.
 
 ![The mazey package at version 5.10.9 with its trusted publisher marked Valid.](images/npm-trusted-publishing-assets/04-valid-publisher.jpg)
 
-The registry checks confirmed `5.10.9` as `latest` and returned provenance metadata. An earlier
-check immediately after the workflow completed still returned `5.10.8`, so I waited rather than
-repeat the publish while the registry result was unconfirmed.
-
-Once you have verified trusted publishing, review whether to restrict token-based publishing in
-the package's settings and revoke any npm tokens that are no longer needed. Check for other
-workflows that use a token before revoking it.
+The registry checks confirmed `5.10.9` as `latest` and returned provenance metadata.
 
 ## Test npm 12 in an isolated copy
 

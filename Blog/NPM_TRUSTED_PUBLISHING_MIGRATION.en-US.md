@@ -1,7 +1,20 @@
-# Establish trust between npm and GitHub Actions with OIDC
+# [EN] Establish trust between npm and GitHub Actions with OIDC
+
+![npm 常见问题](http://blog.mazey.net/wp-content/uploads/2025/08/SegmentFault_7x3_v02.jpg)
 
 npm trusted publishing lets a specific GitHub Actions workflow publish an npm package without
 storing a long-lived npm publishing token in that workflow.
+
+- [Introduction](#introduction)
+- [How trusted publishing works](#how-trusted-publishing-works)
+- [Before you start](#before-you-start)
+- [Configure the trusted publisher](#configure-the-trusted-publisher)
+- [Update the publishing workflow](#update-the-publishing-workflow)
+- [Verify the release](#verify-the-release)
+- [Test npm 12 in an isolated copy](#test-npm-12-in-an-isolated-copy)
+- [Keep audit findings separate from the migration](#keep-audit-findings-separate-from-the-migration)
+
+## Introduction
 
 This article explains how to set up that trust, using my migration of
 [mazey](https://www.npmjs.com/package/mazey) as an example. The release published

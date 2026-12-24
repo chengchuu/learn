@@ -53,7 +53,7 @@ expires the unvalidated configuration, which must be deleted and recreated.
 On the npm package page, open **Settings**, find **Trusted Publisher**, and select
 **GitHub Actions**.
 
-![The mazey package settings page showing GitHub Actions as a trusted-publisher option.](images/npm-trusted-publishing-assets/01-select-github-actions-annotated.png)
+![The mazey package settings page showing GitHub Actions as a trusted-publisher option.](images/npm-trusted-publishing-assets/01-select-github-actions-annotated.jpg)
 
 Enter the details for your own workflow. For mazey, I entered:
 
@@ -67,7 +67,7 @@ Enter only the workflow filename, not the path `.github/workflows/publish-npm.ym
 environment blank if the publishing job does not use a GitHub Actions environment, as in mazey's
 workflow. If it does use one, enter the matching environment name.
 
-![The GitHub Actions trusted-publisher form for chengchuu/mazey, with direct npm publishing enabled.](images/npm-trusted-publishing-assets/02-configure-publisher-annotated.png)
+![The GitHub Actions trusted-publisher form for chengchuu/mazey, with direct npm publishing enabled.](images/npm-trusted-publishing-assets/02-configure-publisher-annotated.jpg)
 
 I enabled direct publishing to preserve mazey's existing release process. Staged publishing is
 also available if you want a maintainer to review and approve a staged version before publication.
@@ -75,7 +75,7 @@ also available if you want a maintainer to review and approve a staged version b
 After I saved the connection, npm displayed **Pending validation**. The following screenshot was
 taken before the first publish; this status does not confirm that publishing works.
 
-![The mazey trusted publisher showing Pending validation before its first publish.](images/npm-trusted-publishing-assets/03-pending-validation.png)
+![The mazey trusted publisher showing Pending validation before its first publish.](images/npm-trusted-publishing-assets/03-pending-validation.jpg)
 
 ## Update the publishing workflow
 
@@ -140,7 +140,7 @@ publishing, cleanup, the `v5.10.9` tag, and the Pages workflow also succeeded.
 After the release, npm displayed **Valid** for the trusted publisher. The package page also showed
 version `5.10.9`.
 
-![The mazey package at version 5.10.9 with its trusted publisher marked Valid.](images/npm-trusted-publishing-assets/04-valid-publisher.png)
+![The mazey package at version 5.10.9 with its trusted publisher marked Valid.](images/npm-trusted-publishing-assets/04-valid-publisher.jpg)
 
 The registry checks confirmed `5.10.9` as `latest` and returned provenance metadata. An earlier
 check immediately after the workflow completed still returned `5.10.8`, so I waited rather than
